@@ -51,7 +51,7 @@ services:
       - mysql
 
   rabbitmq:
-   image: rabbitmq:3.14
+   image: rabbitmq:3.13
    container_name: rabbitmq
    environment:
     RABBITMQ_DEFAULT_USER: "roboshop"
