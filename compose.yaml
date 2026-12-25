@@ -26,9 +26,11 @@ services:
     image: cart:1.0.0
     build: ./cart
     container_name: cart
-    depends_on:
-      - redis
-      - catalogue  
+    environment:
+      REDIS_HOST: "redis" 
+      CATALOGUE_HOST: "catalogue" 
+      CATALOGUE_PORT: "8080"
+     
 
 # docker network create roboshop    
 networks:
