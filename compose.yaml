@@ -76,14 +76,15 @@ services:
    image: frontend:1.0.0
    build: ./frontend
    container_name: frontend
+   ports:  # -p 80:80
+      - "80:80"
    depends_on:
      - catalogue
      - cart
      - user
      - payment
      - shipping
-   ports:  # -p 80:80
-      - "80:80"
+   
    
 # docker network create roboshop    
 networks:
