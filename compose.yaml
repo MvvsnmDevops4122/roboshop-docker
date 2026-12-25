@@ -1,95 +1,108 @@
-services:
-  mongodb:
-    image: mongo:1.0.0 # docker build -t mongodb:1.0.0 .
-    build: ./mongodb   # Dockerfile exists in this root folder ./mongodb
-    container_name: mongodb # --name mongodb
 
-  catalogue: 
+services:
+
+  # MongoDB Database
+  mongodb:
+    image: mongo:1.0.0       # Image name and tag
+    build: ./mongodb         # Build image using Dockerfile in ./mongodb
+    container_name: mongodb  # --name mongodb
+
+  # Catalogue Backend Service
+  catalogue:
     image: catalogue:1.0.0
     build: ./catalogue
     container_name: catalogue
     depends_on:
-      - mongodb
+      - mongodb              # Start MongoDB before Catalogue
 
-  redis: 
-    container_name: redis
+  # Redis Cache
+  redis:
     image: redis:7.4.12
-    
-  user: 
+    container_name: redis
+
+  # User Backend Service
+  user:
     image: user:1.0.0
     build: ./user
     container_name: user
     depends_on:
       - redis
-      - mongodb  
-  cart: 
+      - mongodb              # Start Redis and MongoDB before User
+
+  # Cart Backend Service
+  cart:
     image: cart:1.0.0
     build: ./cart
     container_name: cart
     environment:
-      REDIS_HOST: "redis" 
-      CATALOGUE_HOST: "catalogue" 
-      CATALOGUE_PORT: "8080"
+      REDIS_HOST: "redis"           # Redis container hostname
+      CATALOGUE_HOST: "catalogue"   # Catalogue container hostname
+      CATALOGUE_PORT: "8080"        # Catalogue application port
 
-  mysql: 
+  # MySQL Database
+  mysql:
     image: mysql:1.0.0
     build: ./mysql
-    container_name: mysql    
+    container_name: mysql
     environment:
-       MYSQL_ROOT_PASSWORD: "RoboShop@1"
-  
+      MYSQL_ROOT_PASSWORD: "RoboShop@1"  # MySQL root password
+
+  # Shipping Backend Service
   shipping:
     image: shipping:1.0.0
     build: ./shipping
     container_name: shipping
     environment:
-      CART_ENDPOINT: "cart:8080"
-      DB_HOST: "mysql"
-      DB_USER: "shipping"
-      DB_PASSWORD: "RoboShop@1"
+      CART_ENDPOINT: "cart:8080"       # Cart service hostname and port
+      DB_HOST: "mysql"                 # MySQL container hostname
+      DB_USER: "shipping"              # Database username
+      DB_PASSWORD: "RoboShop@1"        # Database password
     depends_on:
-      - mysql
+      - mysql                          # Start MySQL before Shipping
 
+  # RabbitMQ Message Broker
   rabbitmq:
-   image: rabbitmq:3.13
-   container_name: rabbitmq
-   environment:
-    RABBITMQ_DEFAULT_USER: "roboshop"
-    RABBITMQ_DEFAULT_PASS: "roboshop123"
+    image: rabbitmq:3.13
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: "roboshop"       # RabbitMQ username
+      RABBITMQ_DEFAULT_PASS: "roboshop123"    # RabbitMQ password
 
+  # Payment Backend Service
   payment:
     image: payment:1.0.0
     build: ./payment
     container_name: payment
     environment:
-      CART_HOST: "cart"
-      CART_PORT: "8080"
-      USER_HOST: "user"
-      USER_PORT: "8080"
-      AMQP_HOST: "rabbitmq"
-      AMQP_USER: "roboshop"
-      AMQP_PASS: "roboshop123"
+      CART_HOST: "cart"               # Cart service hostname
+      CART_PORT: "8080"               # Cart application port
+      USER_HOST: "user"               # User service hostname
+      USER_PORT: "8080"               # User application port
+      AMQP_HOST: "rabbitmq"            # RabbitMQ container hostname
+      AMQP_USER: "roboshop"            # RabbitMQ username
+      AMQP_PASS: "roboshop123"         # RabbitMQ password
     depends_on:
-      - rabbitmq     
+      - rabbitmq                       # Start RabbitMQ before Payment
 
+  # Frontend Service
   frontend:
-   image: frontend:1.0.0
-   build: ./frontend
-   container_name: frontend
-   ports:  # -p 80:80
-      - "80:80"
-   depends_on:
-     - catalogue
-     - cart
-     - user
-     - payment
-     - shipping
-   
-   
-# docker network create roboshop    
+    image: frontend:1.0.0
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "80:80"                        # -p 80:80 (Host port:Container port)
+    depends_on:
+      - catalogue
+      - cart
+      - user
+      - payment
+      - shipping                       # Start backend services before Frontend
+
+
+# Docker Network Configuration
 networks:
- default:
-    driver: bridge
-    name: roboshop
-    
-  
+  default:
+    driver: bridge                     # Use bridge network driver
+    name: roboshop                     # Create network with name roboshop
+
+
