@@ -15,7 +15,7 @@ WORKDIR /app
 # Create a system group and system user, and add the user to the group(alpine os)
 RUN addgroup -S roboshop && adduser -S roboshop -G roboshop
 # Sets the user and group ownership
-RUN chown -R robosho:roboshop /app
+RUN chown -R roboshop:roboshop /app
 # Copy application files and node_modules from the builder stage
 COPY --from=builder /app /app
 EXPOSE 8080
