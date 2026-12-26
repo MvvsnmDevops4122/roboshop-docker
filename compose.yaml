@@ -3,13 +3,15 @@ services:
 
   # MongoDB Database
   mongodb:
-    image: mongo:1.0.0       # Image name and tag
+    image: satyamolleti4599/mongo:1.0.0       # Image name and tag
     build: ./mongodb         # Build image using Dockerfile in ./mongodb
     container_name: mongodb  # --name mongodb
+    volumes:
+      - mongodb-data:/data/db  # Mounts MongoDB volume to the MongoDB container
 
   # Catalogue Backend Service
   catalogue:
-    image: catalogue:1.0.0
+    image: satyamolleti4599/catalogue:1.0.0
     build: ./catalogue
     container_name: catalogue
     depends_on:
@@ -19,10 +21,12 @@ services:
   redis:
     image: redis:7.4.12
     container_name: redis
+    volumes:
+      - redis-data:/data  # Mounts Redis volume to the Redis container
 
   # User Backend Service
   user:
-    image: user:1.0.0
+    image: satyamolleti4599/user:1.0.0
     build: ./user
     container_name: user
     depends_on:
@@ -31,7 +35,7 @@ services:
 
   # Cart Backend Service
   cart:
-    image: cart:1.0.0
+    image: satyamolleti4599/cart:1.0.0
     build: ./cart
     container_name: cart
     environment:
@@ -41,15 +45,17 @@ services:
 
   # MySQL Database
   mysql:
-    image: mysql:1.0.0
+    image: satyamolleti4599/mysql:1.0.0
     build: ./mysql
     container_name: mysql
     environment:
       MYSQL_ROOT_PASSWORD: "RoboShop@1"  # MySQL root password
+    volumes:
+      - mysql-data:/var/lib/mysql  # Mounts MySQL volume to the MySQL container
 
   # Shipping Backend Service
   shipping:
-    image: shipping:1.0.0
+    image: satyamolleti4599/shipping:1.0.0
     build: ./shipping
     container_name: shipping
     environment:
@@ -67,10 +73,12 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: "roboshop"       # RabbitMQ username
       RABBITMQ_DEFAULT_PASS: "roboshop123"    # RabbitMQ password
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq  # Mounts RabbitMQ volume to the RabbitMQ container
 
   # Payment Backend Service
   payment:
-    image: payment:1.0.0
+    image: satyamolleti4599/payment:1.0.0
     build: ./payment
     container_name: payment
     environment:
@@ -86,7 +94,7 @@ services:
 
   # Frontend Service
   frontend:
-    image: frontend:1.0.0
+    image: satyamolleti4599/frontend:1.0.0
     build: ./frontend
     container_name: frontend
     ports:
@@ -105,4 +113,10 @@ networks:
     driver: bridge                     # Use bridge network driver
     name: roboshop                     # Create network with name roboshop
 
+# Docker Volume Configuration
+volumes:
+  mongodb-data:  # Creates a named volume for MongoDB
+  redis-data:    # Creates a named volume for Redis
+  mysql-data:    # Creates a named volume for MySQL
+  rabbitmq-data: # Creates a named volume for RabbitMQ
 
