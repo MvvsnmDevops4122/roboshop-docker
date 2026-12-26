@@ -6,6 +6,8 @@ services:
     image: satyamolleti4599/mongo:1.0.0       # Image name and tag
     build: ./mongodb         # Build image using Dockerfile in ./mongodb
     container_name: mongodb  # --name mongodb
+    environment:
+       MONGO_URL: "mongodb://mongodb:27017/catalogue"
     volumes:
       - mongodb-data:/data/db  # Mounts MongoDB volume to the MongoDB container
 

@@ -1,14 +1,25 @@
-# Docker best practise
+# Docker best practice
 
-FROM node:24.23.0-alpine
-EXPOSE 8080
+# Build stage
+FROM node:24.23.0-alpine AS builder
 WORKDIR /app
 COPY package.json ./
 COPY *.js ./
+# Install dependencies and create node_modules
 RUN npm install
-ENV MONGO_URL="mongodb://mongodb:27017/catalogue"
+
+
+# Final stage
+FROM node:24.23.0-alpine
+WORKDIR /app
+# Copy application files and node_modules from the builder stage
+COPY --from=builder /app /app
+EXPOSE 8080
 CMD [ "node", "server.js" ]
 
+
+
+# create docker file for build the catalogue image
 
 # FROM node:24.23.0
 # EXPOSE 8080
