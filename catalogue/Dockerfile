@@ -3,8 +3,7 @@
 # Build stage
 FROM node:24.23.0-alpine AS builder
 WORKDIR /app
-COPY package.json ./
-COPY *.js ./
+COPY package.json *.js ./
 # Install dependencies and create node_modules
 RUN npm install
 
