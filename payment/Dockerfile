@@ -35,6 +35,9 @@ COPY --from=builder /install /usr/local
 # Copy Python application files into the final image
 COPY *.py .
 
+# Switch from root user to non-root roboshop user
+USER roboshop
+
 # Start the Payment application using Gunicorn
 CMD ["gunicorn", "--config", "gunicorn.conf.py", "--no-control-socket", "payment:app"]
 
