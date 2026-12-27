@@ -1,10 +1,35 @@
-FROM node:24.23.0
-EXPOSE 8080
+
+# Docker best practice
+
+# Build stage
+FROM node:24.23.0-alpine AS builder
 WORKDIR /app
-COPY package.json ./
-COPY *.js ./
+COPY package.json *.js ./
+# Install dependencies and create node_modules
 RUN npm install
-ENV REDIS_URL="redis://redis:6379"
-ENV MONGO_URL="mongodb://mongodb:27017/users"
+
+
+# Final stage
+FROM node:24.23.0-alpine
+WORKDIR /app
+EXPOSE 8080
+# Create a system group and system user, and add the user to the group(alpine os)
+# Sets the user and group ownership
+RUN addgroup -S roboshop && adduser -S roboshop -G roboshop && \
+    chown -R roboshop:roboshop /app 
+# Copy application files and node_modules from the builder stage
+COPY --from=builder /app /app
+USER roboshop
 CMD [ "node", "server.js" ]
+
+
+# FROM node:24.23.0
+# EXPOSE 8080
+# WORKDIR /app
+# COPY package.json ./
+# COPY *.js ./
+# RUN npm install
+# ENV REDIS_URL="redis://redis:6379"
+# ENV MONGO_URL="mongodb://mongodb:27017/users"
+# CMD [ "node", "server.js" ]
 
